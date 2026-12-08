@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="src/SkyCD.Plugin.FileFormat.CompressedTextSkyCD/SkyCD.Plugin.FileFormat.CompressedTextSkyCD.csproj"/>
+    <Project Path="tests/SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Tests/SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Tests.csproj"/>
+</Solution>
