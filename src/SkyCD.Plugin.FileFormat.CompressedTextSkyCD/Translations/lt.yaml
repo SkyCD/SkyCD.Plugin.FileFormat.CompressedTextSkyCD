@@ -1,0 +1,11 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        compressed_text_sky_cd:
+          exceptions:
+            truncated_cscd_exception: "Suglaudintas CSCD katalogas baigėsi nepasibaigus DEFLATE srautui."
+        legacy_sky_cd:
+          exceptions:
+            legacy_comment_path_exception: "Senajame tekstiniame kataloge negalima išsaugoti įrašo kelio, kuris būtų perskaitytas kaip komentaras. Pervadinkite įrašą arba pasirinkite kitą formatą."
+            legacy_null_path_exception: "Šiame kataloge negalima išsaugoti įrašo kelio, kuriame yra NUL simbolis. Pervadinkite įrašą arba pasirinkite kitą formatą."
