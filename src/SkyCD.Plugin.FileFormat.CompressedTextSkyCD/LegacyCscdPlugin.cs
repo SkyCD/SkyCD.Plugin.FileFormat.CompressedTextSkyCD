@@ -19,14 +19,9 @@ namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
 public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
 {
-    public LegacyCscdPlugin()
+    public LegacyCscdPlugin(ITranslationRegistry? registry = null)
     {
-    }
-
-    public LegacyCscdPlugin(ITranslationRegistry registry) : this()
-    {
-        ArgumentNullException.ThrowIfNull(registry);
-        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
+        registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
             "SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Translations."));
     }
 

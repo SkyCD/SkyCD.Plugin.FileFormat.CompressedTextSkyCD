@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -165,7 +166,7 @@ public class LegacyCscdPluginTests
             ParentId = "not-in-output",
             Path = "/https://example.test/Folder/File.txt",
             Size = 24,
-            Properties = new Dictionary<string, object?> { ["skycd.legacy_https_path"] = detachedPath }
+            Properties = new Dictionary<string, object?> { [KnownPropertyKeys.FullName] = detachedPath }
         };
         await WriteRecordsAsync(files.Output, [record]);
 
