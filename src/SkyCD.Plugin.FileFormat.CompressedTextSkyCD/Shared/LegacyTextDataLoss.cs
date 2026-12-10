@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.FileFormats;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Models;
 using SkyCD.SDK.Capabilities.FileFormats;
@@ -9,6 +14,50 @@ namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 
 internal static class LegacyTextDataLoss
 {
+    internal static async Task<FileFormatDataLossRequest> BuildRequestAsync(string formatId, string fileName,
+        IAsyncEnumerable<CatalogRecord> records,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entries = new List<FileFormatDataLossEntry>();
+        await foreach (var record in records.WithCancellation(cancellationToken))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var properties = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (key, value) in record.Properties)
+            {
+                if (value is not null && !string.Equals(key, "skycd.legacy_https_path", StringComparison.Ordinal))
+                {
+                    properties.TryAdd(key, GetPropertyText(value));
+                }
+            }
+
+            entries.Add(new FileFormatDataLossEntry(record.Id, record.ParentId, record.Name, record.Kind.ToString(),
+                record.Size, record.Status, properties)
+            { ContentsState = record.ContentsState.ToString() });
+        }
+
+        return new FileFormatDataLossRequest(formatId, fileName, entries, [],
+            CultureInfo.CurrentUICulture.Name);
+    }
+
+    private static string? GetPropertyText(object value)
+    {
+        if (value is JsonElement { ValueKind: JsonValueKind.String } element)
+        {
+            try
+            {
+                return element.GetString();
+            }
+            catch (InvalidOperationException)
+            {
+                return element.GetRawText();
+            }
+        }
+
+        return value.ToString();
+    }
+
     internal static FileFormatDataLossAssessment Assess(
         FileFormatDataLossRequest request, bool preservesMediaKind = false, bool omitCatalogLibraryRoot = false,
         bool textFormat = false)

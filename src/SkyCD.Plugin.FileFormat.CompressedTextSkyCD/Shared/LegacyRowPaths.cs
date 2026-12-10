@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using SkyCD.FileFormats;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 
@@ -10,6 +13,38 @@ namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 /// </summary>
 internal static class LegacyRowPaths
 {
+    public static async Task<List<LegacyRowEntry>> BuildAsync(IAsyncEnumerable<CatalogRecord> records,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<Dictionary<string, object?>>();
+        await foreach (var record in records.WithCancellation(cancellationToken))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var row = new Dictionary<string, object?>
+            {
+                ["id"] = record.Id,
+                ["parentId"] = record.ParentId,
+                ["name"] = record.Name,
+                ["path"] = record.Path,
+                ["kind"] = record.Kind.ToString(),
+                ["size"] = record.Size
+            };
+            if (record.Id.Length == 0 && record.Name.Length == 0 && record.Path is not null)
+            {
+                row["fullPath"] = record.Path;
+            }
+
+            if (record.Properties.TryGetValue("skycd.legacy_https_path", out var detachedHttpsPath))
+            {
+                row["legacyHttpsPath"] = detachedHttpsPath;
+            }
+
+            rows.Add(row);
+        }
+
+        return Build(rows, omitCatalogLibraryRoot: true, textFormat: true);
+    }
+
     public static List<LegacyRowEntry> Build(
         IEnumerable<Dictionary<string, object?>> rows, bool omitCatalogLibraryRoot = false, bool textFormat = false)
     {
@@ -121,6 +156,13 @@ internal static class LegacyRowPaths
             var kind = ReadKind(row);
 
             var isFolder = IsDirectoryKind(kind);
+            if (TryGet(row, "fullPath", out var fullPath) && fullPath is string originalPath)
+            {
+                result.Add(new LegacyRowEntry(originalPath, isFolder ? null : ReadSize(row), isFolder)
+                { SourceIndex = index });
+                continue;
+            }
+
             var (path, hasBlankAncestor) = Resolve(row);
             var networkUrl = kind.Equals("NetworkFolder", System.StringComparison.OrdinalIgnoreCase) && IsHttpsPath(path);
             var writeAsResource = textFormat && networkUrl;

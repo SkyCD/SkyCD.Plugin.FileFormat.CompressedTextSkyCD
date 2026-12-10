@@ -14,7 +14,6 @@ internal static class LegacyCatalogWriter
     public static async Task WriteAllAsync(
         Stream target,
         IReadOnlyList<(string Path, long? SizeBytes)> entries,
-        IProgress<int>? progress,
         CancellationToken cancellationToken)
     {
         using var writer = new StreamWriter(target, Encoding.UTF8, leaveOpen: true);
@@ -23,10 +22,8 @@ internal static class LegacyCatalogWriter
             var (path, sizeBytes) = entries[index];
             await writer.WriteLineAsync(LegacyCatalogLine.Format(path, sizeBytes).AsMemory(),
                 cancellationToken);
-            progress?.Report((int)((index + 1d) / entries.Count * 100d));
         }
 
         await writer.FlushAsync(cancellationToken);
-        progress?.Report(100);
     }
 }
