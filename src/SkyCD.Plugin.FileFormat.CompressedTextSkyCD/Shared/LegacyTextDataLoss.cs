@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +27,8 @@ internal static class LegacyTextDataLoss
             var properties = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var (key, value) in record.Properties)
             {
-                if (value is not null && !string.Equals(key, "skycd.legacy_https_path", StringComparison.Ordinal))
+                if (value is not null && (key != KnownPropertyKeys.FullName ||
+                    LegacyRowPaths.GetSourceHttpsPath(value) is null))
                 {
                     properties.TryAdd(key, GetPropertyText(value));
                 }
