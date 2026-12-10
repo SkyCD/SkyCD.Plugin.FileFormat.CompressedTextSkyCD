@@ -1,0 +1,26 @@
+using SkyCD.SDK.Localization;
+using Xunit;
+
+namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Tests;
+
+public sealed class ExceptionCatalogTests
+{
+    [Fact]
+    public void CapabilityRegistersEnglishAndLithuanianExceptionCatalogs()
+    {
+        var registry = new RecordingRegistry();
+        _ = new LegacyCscdPlugin(registry);
+
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("en"));
+        Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("lt"));
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Catalog { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
+    }
+}

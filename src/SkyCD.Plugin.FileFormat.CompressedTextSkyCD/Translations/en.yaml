@@ -1,0 +1,11 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        compressed_text_sky_cd:
+          exceptions:
+            truncated_cscd_exception: "The compressed CSCD catalog ended before the DEFLATE stream was complete."
+        legacy_sky_cd:
+          exceptions:
+            legacy_comment_path_exception: "The legacy text catalog cannot save an entry path that would be read as a comment. Rename the entry or choose another format."
+            legacy_null_path_exception: "This catalog cannot save an entry path containing a NUL character. Rename the entry or choose another format."

@@ -18,4 +18,7 @@
         <AssemblyTitle>SkyCD Compressed Text Format</AssemblyTitle>
         <Description>Reads and writes SkyCD compressed text (.cscd) catalogs.</Description>
     </PropertyGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Translations/*.yaml" />
+    </ItemGroup>
 </Project>

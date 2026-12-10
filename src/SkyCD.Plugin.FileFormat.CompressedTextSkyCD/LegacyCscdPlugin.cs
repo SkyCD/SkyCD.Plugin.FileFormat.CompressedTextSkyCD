@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Export;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
@@ -18,6 +19,17 @@ namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
 public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
 {
+    public LegacyCscdPlugin()
+    {
+    }
+
+    public LegacyCscdPlugin(ITranslationRegistry registry) : this()
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
+            "SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Translations."));
+    }
+
     public FileFormatDescriptor SupportedFormat =>
         new(
             FormatId: "legacy-cscd",
