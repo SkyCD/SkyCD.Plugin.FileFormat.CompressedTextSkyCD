@@ -176,7 +176,7 @@ public class LegacyCscdPluginTests
     }
 
     [Fact]
-    public async Task WriteAsync_OmitsTheSyntheticLibraryRoot()
+    public async Task WriteAsync_PreservesRootLevelLibraryFolder()
     {
         using var files = new TestFiles();
         CatalogRecord[] records =
@@ -188,9 +188,10 @@ public class LegacyCscdPluginTests
         await WriteRecordsAsync(files.Output, records);
 
         var parsed = await ReadRecordsAsync(files.Output);
-        Assert.Equal(2, parsed.Count);
-        Assert.Equal(@"Disk\", parsed[0].Path);
-        Assert.Equal(@"Disk\Readme.txt", parsed[1].Path);
+        Assert.Equal(3, parsed.Count);
+        Assert.Equal(@"Library\", parsed[0].Path);
+        Assert.Equal(@"Library\Disk\", parsed[1].Path);
+        Assert.Equal(@"Library\Disk\Readme.txt", parsed[2].Path);
     }
 
     [Fact]

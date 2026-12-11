@@ -43,7 +43,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
     {
         var request = await LegacyTextDataLoss.BuildRequestAsync(SupportedFormat.FormatId, fileName, records,
             cancellationToken);
-        var assessment = LegacyTextDataLoss.Assess(request, omitCatalogLibraryRoot: true, textFormat: true);
+        var assessment = LegacyTextDataLoss.Assess(request, textFormat: true);
         return assessment.Items;
     }
 

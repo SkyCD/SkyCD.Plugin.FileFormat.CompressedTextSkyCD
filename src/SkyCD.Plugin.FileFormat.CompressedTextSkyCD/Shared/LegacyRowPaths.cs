@@ -24,7 +24,7 @@ internal static class LegacyRowPaths
             rows.Add(record);
         }
 
-        return Build(rows, omitCatalogLibraryRoot: true, textFormat: true);
+        return Build(rows, textFormat: true);
     }
 
     public static List<LegacyRowEntry> Build(
