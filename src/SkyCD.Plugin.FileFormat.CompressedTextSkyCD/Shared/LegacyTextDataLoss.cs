@@ -120,14 +120,16 @@ internal static class LegacyTextDataLoss
     private static HashSet<string> GetHttpsFolders(
         IReadOnlyList<FileFormatDataLossEntry> entries, bool omitCatalogLibraryRoot)
     {
-        var rows = entries.Select(entry => new Dictionary<string, object?>
+        var rows = entries.Select(entry => new CatalogRecord(
+            entry.Id,
+            entry.Name,
+            Enum.TryParse<CatalogRecordKind>(entry.Kind, ignoreCase: true, out var kind)
+                ? kind
+                : CatalogRecordKind.File)
         {
-            ["id"] = entry.Id,
-            ["parentId"] = entry.ParentId,
-            ["name"] = entry.Name,
-            ["kind"] = entry.Kind,
-            ["size"] = entry.Size,
-            ["path"] = entry.Properties.GetValueOrDefault("Path")
+            ParentId = entry.ParentId,
+            Path = entry.Properties.GetValueOrDefault("Path"),
+            Size = entry.Size
         });
         try
         {
