@@ -194,6 +194,20 @@ public class LegacyCscdPluginTests
     }
 
     [Fact]
+    public async Task WriteAsync_OmitsNullParentRootRegardlessOfItsName()
+    {
+        using var files = new TestFiles();
+        CatalogRecord[] records =
+        [
+            new("root", "Renamed root", CatalogRecordKind.Folder),
+            new("folder", "Actual folder", CatalogRecordKind.Folder) { ParentId = "root" },
+            new("file", "Readme.txt", CatalogRecordKind.File) { ParentId = "folder", Size = 12 }
+        ];
+        await WriteRecordsAsync(files.Output, records);
+        var parsed = await ReadRecordsAsync(files.Output);
+        Assert.Equal(@"Actual folder\Readme.txt", Assert.Single(parsed, item => item.Kind == CatalogRecordKind.File).Path);
+    }
+    [Fact]
     public async Task AssessDataLossAsync_ReportsSizePrecision()
     {
         IFileWriter writer = new LegacyCscdPlugin();

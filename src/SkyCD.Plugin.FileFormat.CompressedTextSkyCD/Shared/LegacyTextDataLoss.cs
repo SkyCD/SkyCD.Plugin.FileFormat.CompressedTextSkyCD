@@ -21,9 +21,21 @@ internal static class LegacyTextDataLoss
     {
         cancellationToken.ThrowIfCancellationRequested();
         var entries = new List<FileFormatDataLossEntry>();
+        var omittedSyntheticRoot = false;
         await foreach (var record in records.WithCancellation(cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var omitRoot = !omittedSyntheticRoot && LegacyRowPaths.IsSyntheticRoot(record);
+            if (omitRoot)
+            {
+                omittedSyntheticRoot = true;
+                if (record.Size == 0 && record.Status is null && record.UnresolvedStatusName is null &&
+                    record.Properties.Count == 0 && record.ContentsState == CatalogRecordContentsState.Known)
+                {
+                    continue;
+                }
+            }
+
             var properties = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var (key, value) in record.Properties)
             {
@@ -77,9 +89,7 @@ internal static class LegacyTextDataLoss
         AddNameLoss(request, items);
         AddLoss(request, items, FileFormatDataLossFields.LegacyNetworkKinds, entry => LegacyRowPaths.IsNetworkKind(entry.Kind));
         AddLoss(request, items, FileFormatDataLossFields.LegacyDirectorySizes,
-            entry => entry.Size > 0 && !WritesSize(entry) &&
-                !(omitCatalogLibraryRoot && LegacyRowPaths.IsCatalogLibraryRoot(
-                    entry.Id, entry.ParentId, entry.Name, entry.Kind)));
+            entry => entry.Size > 0 && !WritesSize(entry));
         if (!preservesMediaKind)
         {
             var mediaEntries = request.Entries
