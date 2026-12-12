@@ -57,6 +57,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
         await using var source = File.OpenRead(sourcePath);
         using var compressed = new DeflateStream(new CscdCompressedInput(source), CompressionMode.Decompress);
         using var reader = new StreamReader(compressed, Encoding.UTF8, leaveOpen: true);
+        var paths = new List<LegacyCatalogLineEntry>();
         while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -65,13 +66,11 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
                 continue;
             }
 
-            var parsed = LegacyCatalogLine.ParseTextRecord(line.Trim());
-            yield return new CatalogRecord(string.Empty, string.Empty,
-                parsed.IsDirectory ? CatalogRecordKind.Folder : CatalogRecordKind.File)
-            {
-                Path = parsed.Path,
-                Size = parsed.SizeBytes.GetValueOrDefault()
-            };
+            paths.Add(LegacyCatalogLine.ParseTextRecord(line.Trim()));
+        }
+        foreach (var record in LegacyPathTreeBuilder.Build(paths, cancellationToken))
+        {
+            yield return record;
         }
     }
 
