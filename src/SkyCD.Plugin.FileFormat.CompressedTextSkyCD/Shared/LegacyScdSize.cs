@@ -1,34 +1,13 @@
 using System;
 using System.Globalization;
-using System.Text.RegularExpressions;
+using SkyCD.Text.Formatting;
 
 namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Models;
 
 internal static class LegacyScdSize
 {
-    public static bool TryParse(string text, out long bytes)
-    {
-        bytes = 0;
-        var match = Regex.Match(text.Trim(), @"^(?<number>\d+(?:[.,]\d+)?)\s*(?<unit>Bits|Bytes|B|KB|MB|GB|TB)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        if (!match.Success || !decimal.TryParse(match.Groups["number"].Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
-        {
-            return false;
-        }
-
-        var multiplier = match.Groups["unit"].Value.ToUpperInvariant() switch
-        {
-            "BITS" => 0.125m,
-            "KB" => 1024m,
-            "MB" => 1024m * 1024,
-            "GB" => 1024m * 1024 * 1024,
-            "TB" => 1024m * 1024 * 1024 * 1024,
-            _ => 1m
-        };
-        // Reject oversized metadata without losing the original path.
-        if (value > long.MaxValue / multiplier) return false;
-        bytes = (long)decimal.Round(value * multiplier, 0, MidpointRounding.ToEven);
-        return true;
-    }
+    public static bool TryParse(string text, out long bytes) =>
+        ByteSizeParser.TryParseExactBytes(text, out bytes);
 
     public static string Format(long bytes)
     {
