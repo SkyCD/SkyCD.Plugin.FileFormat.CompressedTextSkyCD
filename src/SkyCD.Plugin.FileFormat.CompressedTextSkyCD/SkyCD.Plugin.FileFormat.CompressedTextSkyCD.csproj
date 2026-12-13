@@ -3,7 +3,7 @@
         <PackageReference Include="SkyCD.Text.Formatting" Version="[1.0.0]" GeneratePathProperty="true" />
         <None Include="$(PkgSkyCD_Text_Formatting)/LICENSE" Pack="true" PackagePath="licenses/SkyCD.Text.Formatting/" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
-        <PackageReference Include="SkyCD.Plugin.FileFormat.LegacySkyCD" Version="[$(LegacySkyCdVersion)]" ExcludeAssets="compile;runtime" />
+        <PackageReference Include="SkyCD.Plugin.FileFormat.LegacySkyCD" Version="[$(LegacySkyCdVersion)]" ExcludeAssets="runtime" />
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
         <None Include="../../README.md;../../LICENSE;../../THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
     </ItemGroup>

@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[3.0.5, 3.0.5]",
         "resolved": "3.0.5",
-        "contentHash": "MlccW3yUs7zRr6AIfdxRUp/SbMgXjfdAt7rWtBTKn1eLwjITzlW/KEqcKM3zOzqv/g/Wmscg0KN5vce2ZumJHg==",
+        "contentHash": "w6bC3SFMyNcY+gRUB23pa+qEl/y8oO4Uri+Nd0rT+5Jy3D37DEUXk6RCenAOatrKMDblNeFqbOTgItssEmRNPQ==",
         "dependencies": {
           "SkyCD.SDK": "[3.0.0-alpha.71]",
           "SkyCD.Text.Encodings": "1.0.0",
@@ -17,7 +17,7 @@
         "type": "Direct",
         "requested": "[3.0.0-alpha.71, 3.0.0-alpha.71]",
         "resolved": "3.0.0-alpha.71",
-        "contentHash": "eie7Q6KnewL5Wr98TBPveyk4T5VQTg1RSm+sxJFwY25B46lj50cJJZ6si0IR32gzW9usNh87R2I4r2l1BTn5Ig=="
+        "contentHash": "sLpH8C4zDZ94OpzWhwRr9m/wOFE2UiScEWVJhzSw/Q2lHaANvNzSc+AM/y3n1cJ8e+0vR7euJt+k5Q5UJ18+Sg=="
       },
       "SkyCD.Text.Formatting": {
         "type": "Direct",

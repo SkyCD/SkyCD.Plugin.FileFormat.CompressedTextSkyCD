@@ -4,6 +4,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.SDK.Capabilities.Provisioning;
@@ -249,9 +250,21 @@ public class LegacyCscdPluginTests
 
     private sealed class LegacyProvider : IPluginServiceContainer
     {
-        private readonly ILegacyCatalogLineCodec codec = new LegacyCatalogLineCodec();
+        private readonly LegacyCatalogLineCodec codec = new();
 
-        public TService? GetService<TService>() where TService : class => codec as TService;
+        public TService? GetService<TService>() where TService : class => null;
+
+        public TService? GetService<TService>(string key) where TService : class =>
+            key switch
+            {
+                LegacyCatalogLineCodec.ParseService =>
+                    new Func<string, (string Path, long? SizeBytes, bool IsDirectory)?>(codec.ParseTextLine) as TService,
+                LegacyCatalogLineCodec.ValidateService =>
+                    new Action<IEnumerable<(string Path, long? SizeBytes)>, CancellationToken>(codec.ValidateForWrite)
+                        as TService,
+                LegacyCatalogLineCodec.FormatService => new Func<string, long?, string>(codec.Format) as TService,
+                _ => null
+            };
     }
 
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogRecord> records) =>

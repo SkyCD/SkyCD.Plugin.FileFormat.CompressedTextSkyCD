@@ -13,6 +13,7 @@ using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Provisioning;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Exceptions;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.Plugin.FileFormat.LegacySkyCD;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Export;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Parsing;
@@ -22,15 +23,29 @@ namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPluginConsumer
 {
     internal const string LegacyProviderId = "SkyCD.Plugin.Legacy.Scd";
-    private ILegacyCatalogLineCodec? lineCodec;
+    private CatalogLineServices? lineServices;
 
     string IRequiredPluginConsumer.ProviderId => LegacyProviderId;
 
-    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider) =>
-        lineCodec = provider?.GetService<ILegacyCatalogLineCodec>();
+    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider)
+    {
+        var parse = provider?.GetService<Func<string, (string Path, long? SizeBytes, bool IsDirectory)?>>(
+            LegacyCatalogLineCodec.ParseService);
+        var validate = provider?.GetService<Action<IEnumerable<(string Path, long? SizeBytes)>, CancellationToken>>(
+            LegacyCatalogLineCodec.ValidateService);
+        var format = provider?.GetService<Func<string, long?, string>>(LegacyCatalogLineCodec.FormatService);
+        lineServices = parse is not null && validate is not null && format is not null
+            ? new CatalogLineServices(parse, validate, format)
+            : null;
+    }
 
-    private ILegacyCatalogLineCodec GetLineCodec() =>
-        lineCodec ?? throw new LegacyCatalogLineCodecUnavailableException();
+    private CatalogLineServices GetLineServices() =>
+        lineServices ?? throw new LegacyCatalogLineCodecUnavailableException();
+
+    private sealed record CatalogLineServices(
+        Func<string, (string Path, long? SizeBytes, bool IsDirectory)?> ParseTextLine,
+        Action<IEnumerable<(string Path, long? SizeBytes)>, CancellationToken> ValidateForWrite,
+        Func<string, long?, string> Format);
 
     public LegacyCscdPlugin(ITranslationRegistry? registry = null)
     {
@@ -67,7 +82,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var codec = GetLineCodec();
+        var lines = GetLineServices();
         await using var source = File.OpenRead(sourcePath);
         using var compressed = new DeflateStream(new CscdCompressedInput(source), CompressionMode.Decompress);
         using var reader = new StreamReader(compressed, Encoding.UTF8, leaveOpen: true);
@@ -75,7 +90,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (codec.ParseTextLine(line) is { } entry)
+            if (lines.ParseTextLine(line) is { } entry)
             {
                 paths.Add(entry);
             }
@@ -90,16 +105,16 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var codec = GetLineCodec();
+        var lines = GetLineServices();
         var rows = await LegacyRowPaths.BuildAsync(records, cancellationToken);
         var entries = rows.Select(entry => (entry.Path, entry.SizeBytes)).ToArray();
-        codec.ValidateForWrite(entries, cancellationToken);
+        lines.ValidateForWrite(entries, cancellationToken);
 
         await using var destination = new FileStream(destinationPath, FileMode.CreateNew, FileAccess.Write,
             FileShare.None, bufferSize: 4096, useAsync: true);
         await using (var compressed = new DeflateStream(destination, CompressionMode.Compress, leaveOpen: true))
         {
-            await LegacyCatalogWriter.WriteAllAsync(compressed, entries, codec, cancellationToken);
+            await LegacyCatalogWriter.WriteAllAsync(compressed, entries, lines.Format, cancellationToken);
         }
 
         await destination.FlushAsync(cancellationToken);
