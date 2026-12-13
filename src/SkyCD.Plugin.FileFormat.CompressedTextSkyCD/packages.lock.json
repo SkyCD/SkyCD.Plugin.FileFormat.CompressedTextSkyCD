@@ -2,11 +2,22 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "SkyCD.Plugin.FileFormat.LegacySkyCD": {
+        "type": "Direct",
+        "requested": "[3.0.5, 3.0.5]",
+        "resolved": "3.0.5",
+        "contentHash": "MlccW3yUs7zRr6AIfdxRUp/SbMgXjfdAt7rWtBTKn1eLwjITzlW/KEqcKM3zOzqv/g/Wmscg0KN5vce2ZumJHg==",
+        "dependencies": {
+          "SkyCD.SDK": "[3.0.0-alpha.71]",
+          "SkyCD.Text.Encodings": "1.0.0",
+          "SkyCD.Text.Formatting": "[1.0.0]"
+        }
+      },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.67, 3.0.0-alpha.67]",
-        "resolved": "3.0.0-alpha.67",
-        "contentHash": "N0a5hvZxcNofhkB1mysvFwOGGojgT6BU+ZKsO2KIV0QmLVIinUGSbswfXcBH73Si87TM45lrp8HR1f195ikjEA=="
+        "requested": "[3.0.0-alpha.71, 3.0.0-alpha.71]",
+        "resolved": "3.0.0-alpha.71",
+        "contentHash": "eie7Q6KnewL5Wr98TBPveyk4T5VQTg1RSm+sxJFwY25B46lj50cJJZ6si0IR32gzW9usNh87R2I4r2l1BTn5Ig=="
       },
       "SkyCD.Text.Formatting": {
         "type": "Direct",
@@ -21,6 +32,19 @@
         "type": "Transitive",
         "resolved": "3.0.10",
         "contentHash": "yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw=="
+      },
+      "SkyCD.Text.Encodings": {
+        "type": "Transitive",
+        "resolved": "1.0.0",
+        "contentHash": "TtWyKrU4egKeW3oU8JXgNhYLQCEuBBlHsHuaeAYkFrK/tn7anqPHjx8jMNCRvanqj1JGeWQVq6neScjIibs5Jw==",
+        "dependencies": {
+          "UTF.Unknown": "2.8.0"
+        }
+      },
+      "UTF.Unknown": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "bpDbg9Hjuenm/vMhxavOb/cLivRBQxhU4Dc6iRPPoEUM80qlAnRQ7c2niLQJPxLV/XBEGGhda5cNLkcQuHxULA=="
       }
     }
   }

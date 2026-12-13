@@ -10,6 +10,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.SDK.Localization;
+using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Exceptions;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Export;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
@@ -17,8 +19,19 @@ using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
-public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
+public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPluginConsumer
 {
+    internal const string LegacyProviderId = "SkyCD.Plugin.Legacy.Scd";
+    private ILegacyCatalogLineCodec? lineCodec;
+
+    string IRequiredPluginConsumer.ProviderId => LegacyProviderId;
+
+    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider) =>
+        lineCodec = provider?.GetService<ILegacyCatalogLineCodec>();
+
+    private ILegacyCatalogLineCodec GetLineCodec() =>
+        lineCodec ?? throw new LegacyCatalogLineCodecUnavailableException();
+
     public LegacyCscdPlugin(ITranslationRegistry? registry = null)
     {
         registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
@@ -50,23 +63,22 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
     public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default) =>
         new(ReadRecordsAsync(sourcePath, cancellationToken), ReadOnlyDictionary<string, object?>.Empty);
 
-    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string sourcePath,
+    private async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string sourcePath,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var codec = GetLineCodec();
         await using var source = File.OpenRead(sourcePath);
         using var compressed = new DeflateStream(new CscdCompressedInput(source), CompressionMode.Decompress);
         using var reader = new StreamReader(compressed, Encoding.UTF8, leaveOpen: true);
-        var paths = new List<LegacyCatalogLineEntry>();
+        var paths = new List<(string Path, long? SizeBytes, bool IsDirectory)>();
         while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (LegacyCatalogLine.IsIgnored(line))
+            if (codec.ParseTextLine(line) is { } entry)
             {
-                continue;
+                paths.Add(entry);
             }
-
-            paths.Add(LegacyCatalogLine.ParseTextRecord(line.Trim()));
         }
         foreach (var record in LegacyPathTreeBuilder.Build(paths, cancellationToken))
         {
@@ -78,15 +90,16 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
         IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var codec = GetLineCodec();
         var rows = await LegacyRowPaths.BuildAsync(records, cancellationToken);
         var entries = rows.Select(entry => (entry.Path, entry.SizeBytes)).ToArray();
-        LegacyCatalogLine.ValidateForWrite(entries, cancellationToken);
+        codec.ValidateForWrite(entries, cancellationToken);
 
         await using var destination = new FileStream(destinationPath, FileMode.CreateNew, FileAccess.Write,
             FileShare.None, bufferSize: 4096, useAsync: true);
         await using (var compressed = new DeflateStream(destination, CompressionMode.Compress, leaveOpen: true))
         {
-            await LegacyCatalogWriter.WriteAllAsync(compressed, entries, cancellationToken);
+            await LegacyCatalogWriter.WriteAllAsync(compressed, entries, codec, cancellationToken);
         }
 
         await destination.FlushAsync(cancellationToken);

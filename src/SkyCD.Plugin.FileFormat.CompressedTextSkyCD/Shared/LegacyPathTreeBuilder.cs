@@ -10,7 +10,7 @@ namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 
 internal static class LegacyPathTreeBuilder
 {
-    internal static IReadOnlyList<CatalogRecord> Build(IEnumerable<LegacyCatalogLineEntry> paths,
+    internal static IReadOnlyList<CatalogRecord> Build(IEnumerable<(string Path, long? SizeBytes, bool IsDirectory)> paths,
         CancellationToken cancellationToken)
     {
         var records = new Dictionary<string, CatalogRecord>(StringComparer.Ordinal);

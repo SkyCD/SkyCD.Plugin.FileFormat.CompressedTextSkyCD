@@ -6,6 +6,8 @@ using System.Linq;
 using System.IO.Compression;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.Plugin.FileFormat.LegacySkyCD;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 using Xunit;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -217,7 +219,7 @@ public class LegacyCscdPluginTests
     [Fact]
     public async Task AssessDataLossAsync_ReportsSizePrecision()
     {
-        IFileWriter writer = new LegacyCscdPlugin();
+        IFileWriter writer = CreatePlugin();
         CatalogRecord[] records = [new("large", "large.dat", CatalogRecordKind.File) { Size = 1234567890 }];
 
         var losses = await writer.AssessDataLossAsync("catalog.cscd", records.ToAsyncEnumerable());
@@ -225,12 +227,39 @@ public class LegacyCscdPluginTests
         Assert.Contains(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
     }
 
+    [Fact]
+    public async Task WriteAsync_RequiresTheLegacyProviderBeforeCreatingTheFile()
+    {
+        using var files = new TestFiles();
+        var plugin = CreatePlugin();
+        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(null);
+
+        await Assert.ThrowsAnyAsync<IOException>(() =>
+            plugin.WriteAsync(files.Output, Array.Empty<CatalogRecord>().ToAsyncEnumerable()));
+
+        Assert.False(File.Exists(files.Output));
+    }
+
+    private static LegacyCscdPlugin CreatePlugin()
+    {
+        var plugin = new LegacyCscdPlugin();
+        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(new LegacyProvider());
+        return plugin;
+    }
+
+    private sealed class LegacyProvider : IPluginServiceContainer
+    {
+        private readonly ILegacyCatalogLineCodec codec = new LegacyCatalogLineCodec();
+
+        public TService? GetService<TService>() where TService : class => codec as TService;
+    }
+
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogRecord> records) =>
-        new LegacyCscdPlugin().WriteAsync(path, records.ToAsyncEnumerable());
+        CreatePlugin().WriteAsync(path, records.ToAsyncEnumerable());
 
     private static async Task<IReadOnlyList<CatalogRecord>> ReadRecordsAsync(string path)
     {
-        var (records, metadata) = new LegacyCscdPlugin().ReadAsync(path);
+        var (records, metadata) = CreatePlugin().ReadAsync(path);
         var result = await records.ToArrayAsync();
         Assert.Empty(metadata);
         return result;

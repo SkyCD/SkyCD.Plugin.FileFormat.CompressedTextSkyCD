@@ -3,6 +3,7 @@
         <PackageReference Include="SkyCD.Text.Formatting" Version="[1.0.0]" GeneratePathProperty="true" />
         <None Include="$(PkgSkyCD_Text_Formatting)/LICENSE" Pack="true" PackagePath="licenses/SkyCD.Text.Formatting/" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
+        <PackageReference Include="SkyCD.Plugin.FileFormat.LegacySkyCD" Version="[$(LegacySkyCdVersion)]" ExcludeAssets="compile;runtime" />
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
         <None Include="../../README.md;../../LICENSE;../../THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
     </ItemGroup>
@@ -14,7 +15,7 @@
         <Nullable>enable</Nullable>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
-        <Version>3.0.3</Version>
+        <Version>3.0.4</Version>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.CompressedTextSkyCD</PackageProjectUrl>
