@@ -6,6 +6,8 @@ using System.Linq;
 using System.IO.Compression;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.Plugin.FileFormat.LegacySkyCD.Services;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 using Xunit;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -217,7 +219,7 @@ public class LegacyCscdPluginTests
     [Fact]
     public async Task AssessDataLossAsync_ReportsSizePrecision()
     {
-        IFileWriter writer = new LegacyCscdPlugin();
+        IFileWriter writer = CreatePlugin();
         CatalogRecord[] records = [new("large", "large.dat", CatalogRecordKind.File) { Size = 1234567890 }];
 
         var losses = await writer.AssessDataLossAsync("catalog.cscd", records.ToAsyncEnumerable());
@@ -225,12 +227,59 @@ public class LegacyCscdPluginTests
         Assert.Contains(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
     }
 
+    [Theory]
+    [InlineData("# Photos")]
+    [InlineData("  # Photos")]
+    public async Task WriteAsync_RejectsCommentPathsBeforeCreatingTheFile(string name)
+    {
+        using var files = new TestFiles();
+        CatalogRecord[] records =
+        [
+            new("1", "Photos", CatalogRecordKind.Folder),
+            new("2", name, CatalogRecordKind.Folder)
+        ];
+
+        var error = await Assert.ThrowsAnyAsync<IOException>(() => WriteRecordsAsync(files.Output, records));
+
+        Assert.Contains("read as a comment", error.Message);
+        Assert.False(File.Exists(files.Output));
+    }
+
+    [Fact]
+    public async Task WriteAsync_RequiresTheLegacyProviderBeforeCreatingTheFile()
+    {
+        using var files = new TestFiles();
+        var plugin = CreatePlugin();
+        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(null);
+
+        await Assert.ThrowsAnyAsync<IOException>(() =>
+            plugin.WriteAsync(files.Output, Array.Empty<CatalogRecord>().ToAsyncEnumerable()));
+
+        Assert.False(File.Exists(files.Output));
+    }
+
+    private static LegacyCscdPlugin CreatePlugin()
+    {
+        var plugin = new LegacyCscdPlugin();
+        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(new LegacyProvider());
+        return plugin;
+    }
+
+    private sealed class LegacyProvider : IPluginServiceContainer
+    {
+        private readonly LegacyTextCatalogService service = new();
+
+        public TService? GetService<TService>() where TService : class => null;
+
+        public object? GetService(string key) => key == LegacyTextCatalogService.ServiceKey ? service : null;
+    }
+
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogRecord> records) =>
-        new LegacyCscdPlugin().WriteAsync(path, records.ToAsyncEnumerable());
+        CreatePlugin().WriteAsync(path, records.ToAsyncEnumerable());
 
     private static async Task<IReadOnlyList<CatalogRecord>> ReadRecordsAsync(string path)
     {
-        var (records, metadata) = new LegacyCscdPlugin().ReadAsync(path);
+        var (records, metadata) = CreatePlugin().ReadAsync(path);
         var result = await records.ToArrayAsync();
         Assert.Empty(metadata);
         return result;

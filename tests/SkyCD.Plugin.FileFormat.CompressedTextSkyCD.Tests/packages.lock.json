@@ -18,6 +18,17 @@
           "Microsoft.TestPlatform.TestHost": "18.11.0"
         }
       },
+      "SkyCD.Plugin.FileFormat.LegacySkyCD": {
+        "type": "Direct",
+        "requested": "[3.0.5, 3.0.5]",
+        "resolved": "3.0.5",
+        "contentHash": "nILhfPwZl9E5HH8NMF1la/I/5tY9AYAgpVtawnpVJUDUaH28Rh94RTaf9sQKIVO8sA8sL5f63HQ6mITv5aLysQ==",
+        "dependencies": {
+          "SkyCD.SDK": "[3.0.0-alpha.71]",
+          "SkyCD.Text.Encodings": "1.0.0",
+          "SkyCD.Text.Formatting": "[1.0.0]"
+        }
+      },
       "xunit": {
         "type": "Direct",
         "requested": "[2.9.3, )",
@@ -60,8 +71,16 @@
       },
       "SkyCD.SDK": {
         "type": "Transitive",
-        "resolved": "3.0.0-alpha.67",
-        "contentHash": "N0a5hvZxcNofhkB1mysvFwOGGojgT6BU+ZKsO2KIV0QmLVIinUGSbswfXcBH73Si87TM45lrp8HR1f195ikjEA=="
+        "resolved": "3.0.0-alpha.71",
+        "contentHash": "xb/h5nSvtyVuVQWEBdr60Kyk3hebbIChsP/7nD/UXh1YiVSX2eZUuywCMR545QmgbQ+7aigPNtVrKGw9sAMw7w=="
+      },
+      "SkyCD.Text.Encodings": {
+        "type": "Transitive",
+        "resolved": "1.0.0",
+        "contentHash": "TtWyKrU4egKeW3oU8JXgNhYLQCEuBBlHsHuaeAYkFrK/tn7anqPHjx8jMNCRvanqj1JGeWQVq6neScjIibs5Jw==",
+        "dependencies": {
+          "UTF.Unknown": "2.8.0"
+        }
       },
       "SkyCD.Text.Formatting": {
         "type": "Transitive",
@@ -70,6 +89,11 @@
         "dependencies": {
           "Humanizer.Core": "3.0.10"
         }
+      },
+      "UTF.Unknown": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "bpDbg9Hjuenm/vMhxavOb/cLivRBQxhU4Dc6iRPPoEUM80qlAnRQ7c2niLQJPxLV/XBEGGhda5cNLkcQuHxULA=="
       },
       "xunit.abstractions": {
         "type": "Transitive",
@@ -114,8 +138,8 @@
       "skycd.plugin.fileformat.compressedtextskycd": {
         "type": "Project",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.67, 3.0.0-alpha.67]",
-          "SkyCD.Text.Formatting": "[1.0.0, 1.0.0]"
+          "SkyCD.Plugin.FileFormat.LegacySkyCD": "[3.0.5, 3.0.5]",
+          "SkyCD.SDK": "[3.0.0-alpha.71, 3.0.0-alpha.71]"
         }
       }
     }
