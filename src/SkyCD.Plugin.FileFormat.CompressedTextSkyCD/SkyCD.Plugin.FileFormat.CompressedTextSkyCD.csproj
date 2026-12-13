@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
+        <PackageReference Include="Humanizer.Core" Version="3.0.10" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
         <None Include="../../README.md;../../LICENSE;../../THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />

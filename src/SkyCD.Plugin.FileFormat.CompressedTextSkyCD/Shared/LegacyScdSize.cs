@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Humanizer;
 
 namespace SkyCD.Plugin.FileFormat.LegacySkyCD.Models;
 
@@ -17,11 +18,11 @@ internal static class LegacyScdSize
 
         var multiplier = match.Groups["unit"].Value.ToUpperInvariant() switch
         {
-            "BITS" => 0.125m,
-            "KB" => 1024m,
-            "MB" => 1024m * 1024,
-            "GB" => 1024m * 1024 * 1024,
-            "TB" => 1024m * 1024 * 1024 * 1024,
+            "BITS" => (decimal)ByteSize.FromBits(1).Bytes,
+            "KB" => (decimal)1.Kilobytes().Bytes,
+            "MB" => (decimal)1.Megabytes().Bytes,
+            "GB" => (decimal)1.Gigabytes().Bytes,
+            "TB" => (decimal)1.Terabytes().Bytes,
             _ => 1m
         };
         // Reject oversized metadata without losing the original path.
