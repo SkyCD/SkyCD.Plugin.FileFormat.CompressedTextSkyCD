@@ -13,7 +13,7 @@ using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Provisioning;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Exceptions;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.Plugin.FileFormat.LegacySkyCD;
+using SkyCD.Plugin.FileFormat.LegacySkyCD.Services;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Export;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Parsing;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Parsing;
@@ -23,29 +23,31 @@ namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPluginConsumer
 {
     internal const string LegacyProviderId = "SkyCD.Plugin.Legacy.Scd";
-    private CatalogLineServices? lineServices;
+    private CatalogLineService? lineService;
 
     string IRequiredPluginConsumer.ProviderId => LegacyProviderId;
 
-    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider)
-    {
-        var parse = provider?.GetService<Func<string, (string Path, long? SizeBytes, bool IsDirectory)?>>(
-            LegacyCatalogLineCodec.ParseService);
-        var validate = provider?.GetService<Action<IEnumerable<(string Path, long? SizeBytes)>, CancellationToken>>(
-            LegacyCatalogLineCodec.ValidateService);
-        var format = provider?.GetService<Func<string, long?, string>>(LegacyCatalogLineCodec.FormatService);
-        lineServices = parse is not null && validate is not null && format is not null
-            ? new CatalogLineServices(parse, validate, format)
+    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider) =>
+        lineService = provider?.GetService(LegacyCatalogLineCodec.ServiceKey) is { } instance
+            ? new CatalogLineService(instance)
             : null;
+
+    private CatalogLineService GetLineService() =>
+        lineService ?? throw new LegacyCatalogLineCodecUnavailableException();
+
+    private sealed class CatalogLineService(object instance)
+    {
+        private readonly dynamic codec = instance;
+
+        public (string Path, long? SizeBytes, bool IsDirectory)? ParseTextLine(string line) =>
+            ((string Path, long? SizeBytes, bool IsDirectory)?)codec.ParseTextLine(line);
+
+        public void ValidateForWrite(IEnumerable<(string Path, long? SizeBytes)> entries,
+            CancellationToken cancellationToken) =>
+            codec.ValidateForWrite(entries, cancellationToken);
+
+        public string Format(string path, long? sizeBytes) => (string)codec.Format(path, sizeBytes);
     }
-
-    private CatalogLineServices GetLineServices() =>
-        lineServices ?? throw new LegacyCatalogLineCodecUnavailableException();
-
-    private sealed record CatalogLineServices(
-        Func<string, (string Path, long? SizeBytes, bool IsDirectory)?> ParseTextLine,
-        Action<IEnumerable<(string Path, long? SizeBytes)>, CancellationToken> ValidateForWrite,
-        Func<string, long?, string> Format);
 
     public LegacyCscdPlugin(ITranslationRegistry? registry = null)
     {
@@ -82,7 +84,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var lines = GetLineServices();
+        var lines = GetLineService();
         await using var source = File.OpenRead(sourcePath);
         using var compressed = new DeflateStream(new CscdCompressedInput(source), CompressionMode.Decompress);
         using var reader = new StreamReader(compressed, Encoding.UTF8, leaveOpen: true);
@@ -105,7 +107,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var lines = GetLineServices();
+        var lines = GetLineService();
         var rows = await LegacyRowPaths.BuildAsync(records, cancellationToken);
         var entries = rows.Select(entry => (entry.Path, entry.SizeBytes)).ToArray();
         lines.ValidateForWrite(entries, cancellationToken);
