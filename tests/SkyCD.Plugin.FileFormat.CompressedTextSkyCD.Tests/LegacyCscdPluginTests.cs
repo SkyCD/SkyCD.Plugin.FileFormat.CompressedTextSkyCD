@@ -227,6 +227,24 @@ public class LegacyCscdPluginTests
         Assert.Contains(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
     }
 
+    [Theory]
+    [InlineData("# Photos")]
+    [InlineData("  # Photos")]
+    public async Task WriteAsync_RejectsCommentPathsBeforeCreatingTheFile(string name)
+    {
+        using var files = new TestFiles();
+        CatalogRecord[] records =
+        [
+            new("1", "Photos", CatalogRecordKind.Folder),
+            new("2", name, CatalogRecordKind.Folder)
+        ];
+
+        var error = await Assert.ThrowsAnyAsync<IOException>(() => WriteRecordsAsync(files.Output, records));
+
+        Assert.Contains("read as a comment", error.Message);
+        Assert.False(File.Exists(files.Output));
+    }
+
     [Fact]
     public async Task WriteAsync_RequiresTheLegacyProviderBeforeCreatingTheFile()
     {
@@ -249,11 +267,11 @@ public class LegacyCscdPluginTests
 
     private sealed class LegacyProvider : IPluginServiceContainer
     {
-        private readonly LegacyCatalogLineCodec codec = new();
+        private readonly LegacyTextCatalogService service = new();
 
         public TService? GetService<TService>() where TService : class => null;
 
-        public object? GetService(string key) => key == LegacyCatalogLineCodec.ServiceKey ? codec : null;
+        public object? GetService(string key) => key == LegacyTextCatalogService.ServiceKey ? service : null;
     }
 
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogRecord> records) =>

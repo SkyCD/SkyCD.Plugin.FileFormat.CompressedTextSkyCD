@@ -5,4 +5,4 @@ exceptions:
         compressed_text_sky_cd:
           exceptions:
             truncated_cscd_exception: "The compressed CSCD catalog ended before the DEFLATE stream was complete."
-            legacy_catalog_line_codec_unavailable_exception: "Install and enable Legacy SkyCD Formats 3.0.5 or later to read or write compressed SkyCD catalogs."
+            legacy_text_catalog_service_unavailable_exception: "Install and enable Legacy SkyCD Formats 3.0.5 or later to read or write compressed SkyCD catalogs."
