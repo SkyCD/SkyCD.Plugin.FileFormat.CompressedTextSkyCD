@@ -17,6 +17,21 @@ namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Tests;
 public class LegacyCscdPluginTests
 {
     [Fact]
+    public async Task ReadAndWritePreserveEmbeddedNulInPath()
+    {
+        const string name = "bad\0name.txt";
+        var plugin = CreatePlugin();
+        using var files = new TestFiles();
+        CatalogRecord[] records = [new("entry", name, CatalogRecordKind.File) { Size = 4 }];
+
+        var bytes = await plugin.WriteAsync(files.Output, records.ToAsyncEnumerable());
+
+        Assert.Equal(new FileInfo(files.Output).Length, bytes);
+        var items = await plugin.ReadAsync(files.Output).Records.ToArrayAsync();
+        Assert.Equal(name, Assert.Single(items).Path);
+    }
+
+    [Fact]
     public async Task ReadAsync_ProducesIndependentRootsAndParentLinks()
     {
         using var files = new TestFiles();
