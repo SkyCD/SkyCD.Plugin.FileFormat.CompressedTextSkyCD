@@ -4,6 +4,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.SDK.Capabilities.Provisioning;
@@ -232,14 +233,38 @@ public class LegacyCscdPluginTests
     }
 
     [Fact]
+    public async Task WriteAsync_ObservesCancellationWhileReadingRecords()
+    {
+        using var files = new TestFiles();
+        using var cancellation = new CancellationTokenSource();
+        CatalogRecord[] records = [new("folder", "Photos", CatalogRecordKind.Folder)];
+        var cancelled = records.ToAsyncEnumerable().Select(record =>
+        {
+            cancellation.Cancel();
+            return record;
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            CreatePlugin().WriteAsync(files.Output, cancelled, cancellationToken: cancellation.Token));
+        Assert.False(File.Exists(files.Output));
+    }
+
+    [Fact]
     public async Task AssessDataLossAsync_ReportsSizePrecision()
     {
         IFileWriter writer = CreatePlugin();
-        CatalogRecord[] records = [new("large", "large.dat", CatalogRecordKind.File) { Size = 1234567890 }];
+        CatalogRecord[] records =
+        [
+            new("large", "large.dat", CatalogRecordKind.File) { Size = 1234567890 },
+            new("exact", "exact.dat", CatalogRecordKind.File) { Size = 1200 },
+            new("folder", "Folder", CatalogRecordKind.Folder) { Size = 1234567890 }
+        ];
 
         var losses = await writer.AssessDataLossAsync("catalog.cscd", records.ToAsyncEnumerable());
 
-        Assert.Contains(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
+        var loss = Assert.Single(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
+        Assert.Equal(1, loss.AffectedCount);
+        Assert.Contains("large.dat: 1234567890 bytes", loss.Sample);
     }
 
     [Theory]
