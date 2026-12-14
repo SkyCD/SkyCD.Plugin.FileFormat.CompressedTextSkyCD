@@ -1,4 +1,4 @@
-using SkyCD.SDK.Lifecycle;
+using SkyCD.SDK.Attributes;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
 [assembly: PluginId("SkyCD.Plugin.Legacy.Cscd")]
