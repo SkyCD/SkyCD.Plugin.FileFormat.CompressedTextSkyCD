@@ -25,8 +25,13 @@ public class LegacyCscdPluginTests
         using var files = new TestFiles();
         CatalogRecord[] records = [new("entry", name, CatalogRecordKind.File) { Size = 4 }];
 
+        var projection = await plugin.ProjectSizeAsync("part.cscd", records.ToAsyncEnumerable());
+        Assert.False(File.Exists(files.Output));
+        Assert.NotNull(projection);
+        Assert.True(projection.IsExact);
         var bytes = await plugin.WriteAsync(files.Output, records.ToAsyncEnumerable());
 
+        Assert.Equal(bytes, projection.SizeBytes);
         Assert.Equal(new FileInfo(files.Output).Length, bytes);
         var items = await plugin.ReadAsync(files.Output).Records.ToArrayAsync();
         Assert.Equal(name, Assert.Single(items).Path);

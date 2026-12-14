@@ -1,3 +1,4 @@
+using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Export;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -66,8 +67,17 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
             CanRead: true,
             CanWrite: true);
 
-    /// <summary>Version of the desktop final-row size projection supported by this writer.</summary>
-    public int LegacyFinalSizeProjectionVersion => 1;
+    public async Task<FileFormatSizeProjection?> ProjectSizeAsync(string fileName,
+        IAsyncEnumerable<CatalogRecord> records, IReadOnlyDictionary<string, object?>? metadata = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var text = GetTextService();
+        var entries = await text.PrepareWriteAsync(records, cancellationToken);
+        using var output = new CountingWriteStream();
+        await WriteCompressedAsync(text, output, entries, cancellationToken);
+        return new FileFormatSizeProjection(output.Length, IsExact: true);
+    }
 
     public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
         IAsyncEnumerable<CatalogRecord> records, CancellationToken cancellationToken = default) =>
@@ -98,12 +108,15 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
 
         await using var destination = new FileStream(destinationPath, FileMode.CreateNew, FileAccess.Write,
             FileShare.None, bufferSize: 4096, useAsync: true);
-        await using (var compressed = new DeflateStream(destination, CompressionMode.Compress, leaveOpen: true))
-        {
-            await text.WriteAsync(compressed, entries, cancellationToken);
-        }
-
+        await WriteCompressedAsync(text, destination, entries, cancellationToken);
         await destination.FlushAsync(cancellationToken);
         return destination.Length;
+    }
+
+    private static async Task WriteCompressedAsync(TextCatalogService text, Stream destination,
+        IReadOnlyList<(string Path, long? SizeBytes)> entries, CancellationToken cancellationToken)
+    {
+        await using var compressed = new DeflateStream(destination, CompressionMode.Compress, leaveOpen: true);
+        await text.WriteAsync(compressed, entries, cancellationToken);
     }
 }
