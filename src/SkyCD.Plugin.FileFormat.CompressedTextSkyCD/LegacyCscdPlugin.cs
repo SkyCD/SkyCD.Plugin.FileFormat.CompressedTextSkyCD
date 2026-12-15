@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -51,7 +52,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
                 cancellationToken);
     }
 
-    public LegacyCscdPlugin(ITranslationRegistry? registry = null)
+    public LegacyCscdPlugin(ITranslationService? registry = null)
     {
         registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
             "SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Translations."));
