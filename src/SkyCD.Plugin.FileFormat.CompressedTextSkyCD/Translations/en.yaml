@@ -6,3 +6,6 @@ exceptions:
           exceptions:
             truncated_cscd_exception: "The compressed CSCD catalog ended before the DEFLATE stream was complete."
             legacy_text_catalog_service_unavailable_exception: "Install and enable Legacy SkyCD Formats 3.0.5 or later to read or write compressed SkyCD catalogs."
+        legacy_sky_cd:
+          exceptions:
+            legacy_https_dot_segment_exception: "CSCD cannot save the entry ‘{0}’ below an HTTPS address. Rename the entry or choose another format."

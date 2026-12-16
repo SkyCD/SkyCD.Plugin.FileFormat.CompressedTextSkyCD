@@ -32,6 +32,30 @@ public class LegacyCscdPluginTests
         Assert.Equal(name, Assert.Single(items).Path);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AssessmentReportsFolderHierarchyOnlyWhenTheParentIsMissing(bool omitParent)
+    {
+        var plugin = CreatePlugin();
+        CatalogRecord[] records =
+        [
+            new("folder", "Archive", CatalogRecordKind.Folder),
+            new("entry", "note.txt", CatalogRecordKind.File) { ParentId = omitParent ? "outside" : "folder" }
+        ];
+
+        var losses = await plugin.AssessDataLossAsync("selection.cscd", records.ToAsyncEnumerable());
+        var hierarchy = losses.Where(item => item.Name == FileFormatDataLossFields.ParentId);
+        if (omitParent)
+        {
+            Assert.Equal(1, Assert.Single(hierarchy).AffectedCount);
+        }
+        else
+        {
+            Assert.Empty(hierarchy);
+        }
+    }
+
     [Fact]
     public async Task ReadAsync_ProducesIndependentRootsAndParentLinks()
     {

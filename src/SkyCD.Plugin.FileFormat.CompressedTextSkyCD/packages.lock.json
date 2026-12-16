@@ -4,9 +4,9 @@
     "net10.0": {
       "SkyCD.Plugin.FileFormat.LegacySkyCD": {
         "type": "Direct",
-        "requested": "[3.0.9, 3.0.9]",
-        "resolved": "3.0.9",
-        "contentHash": "A/+hELPpYNYjmUNdObNuWFi2h9zjFveLet2567W5fdC83+2N4CCfDNdQM6q9o/BAV3a4k+N3/Jd/qHnhpsZPeA==",
+        "requested": "[3.0.10, 3.0.10]",
+        "resolved": "3.0.10",
+        "contentHash": "1q+l47JmUii8Q0Fdv/By7meyEcMM4QIE/eMj0rzT4thbgzeRWSYOPq2EUoNEZrNWv9zv03nBqK1dB0EUiHnm9Q==",
         "dependencies": {
           "SkyCD.SDK": "[3.0.0-alpha.79]",
           "SkyCD.Text.Encodings": "1.0.0",
