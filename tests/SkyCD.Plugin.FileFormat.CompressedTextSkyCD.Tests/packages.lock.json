@@ -29,6 +29,12 @@
           "SkyCD.Text.Formatting": "[1.0.0]"
         }
       },
+      "SkyCD.SDK": {
+        "type": "Direct",
+        "requested": "[3.0.0-alpha.86, 3.0.0-alpha.86]",
+        "resolved": "3.0.0-alpha.86",
+        "contentHash": "jUVhHi78NSg2TU8q9awXqbc79xeYsoBbMnyZ6E3EEHVHPZNWNiXLoMIu8v472Wu1FBDqioWWVygiKj/YIsz4mQ=="
+      },
       "xunit": {
         "type": "Direct",
         "requested": "[2.9.3, )",
@@ -68,11 +74,6 @@
         "dependencies": {
           "Microsoft.TestPlatform.ObjectModel": "18.11.0"
         }
-      },
-      "SkyCD.SDK": {
-        "type": "Transitive",
-        "resolved": "3.0.0-alpha.79",
-        "contentHash": "kyRt2UjJfw4B5/Vh3jeRknpHN6i4WXA121QLVB+rbsOd11++vIwZCwtOQ5erDQ0wiDYLeaEcq1UWAXj4KeVLTw=="
       },
       "SkyCD.Text.Encodings": {
         "type": "Transitive",
@@ -139,7 +140,7 @@
         "type": "Project",
         "dependencies": {
           "SkyCD.Plugin.FileFormat.LegacySkyCD": "[3.0.10, 3.0.10]",
-          "SkyCD.SDK": "[3.0.0-alpha.79, 3.0.0-alpha.79]"
+          "SkyCD.SDK": "[3.0.0-alpha.86, 3.0.0-alpha.86]"
         }
       }
     }
