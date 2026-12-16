@@ -20,11 +20,11 @@
       },
       "SkyCD.Plugin.FileFormat.LegacySkyCD": {
         "type": "Direct",
-        "requested": "[3.0.10, 3.0.10]",
-        "resolved": "3.0.10",
-        "contentHash": "1q+l47JmUii8Q0Fdv/By7meyEcMM4QIE/eMj0rzT4thbgzeRWSYOPq2EUoNEZrNWv9zv03nBqK1dB0EUiHnm9Q==",
+        "requested": "[3.0.11, 3.0.11]",
+        "resolved": "3.0.11",
+        "contentHash": "UcUCbFQqt6/S6m2BFnxWDrgj6oqUuS7LYYm5HFEuIg7z5+QUHdwqTdfg7xGV4QbSvFAhxaU/AXF2hvKWcceS2g==",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.79]",
+          "SkyCD.SDK": "[3.0.0-alpha.87]",
           "SkyCD.Text.Encodings": "1.0.0",
           "SkyCD.Text.Formatting": "[1.0.0]"
         }
@@ -71,8 +71,8 @@
       },
       "SkyCD.SDK": {
         "type": "Transitive",
-        "resolved": "3.0.0-alpha.79",
-        "contentHash": "kyRt2UjJfw4B5/Vh3jeRknpHN6i4WXA121QLVB+rbsOd11++vIwZCwtOQ5erDQ0wiDYLeaEcq1UWAXj4KeVLTw=="
+        "resolved": "3.0.0-alpha.87",
+        "contentHash": "/4T3zNzdcf/jFnBgjFJIFxWt0A2du1pF53MtFclhaFAJdTGqTSD5ya+mY5ksC7p45uZCC3YVPp1QhpNNKA/4bg=="
       },
       "SkyCD.Text.Encodings": {
         "type": "Transitive",
@@ -138,8 +138,8 @@
       "skycd.plugin.fileformat.compressedtextskycd": {
         "type": "Project",
         "dependencies": {
-          "SkyCD.Plugin.FileFormat.LegacySkyCD": "[3.0.10, 3.0.10]",
-          "SkyCD.SDK": "[3.0.0-alpha.79, 3.0.0-alpha.79]"
+          "SkyCD.Plugin.FileFormat.LegacySkyCD": "[3.0.11, 3.0.11]",
+          "SkyCD.SDK": "[3.0.0-alpha.87, 3.0.0-alpha.87]"
         }
       }
     }
