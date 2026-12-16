@@ -33,6 +33,31 @@ public class LegacyCscdPluginTests
     }
 
     [Fact]
+    public async Task StandaloneExportResolvesOmittedHttpsAncestorsThroughLegacyProvider()
+    {
+        var plugin = CreatePlugin();
+        using var files = new TestFiles();
+        CatalogRecord[] records =
+        [
+            new("file", "photo #1.jpg", CatalogRecordKind.File)
+            {
+                Size = 24,
+                OmittedAncestors =
+                [
+                    new("https://example.test/library/", CatalogRecordKind.NetworkFolder),
+                    new("A/B", CatalogRecordKind.Folder)
+                ]
+            }
+        ];
+
+        await plugin.WriteAsync(files.Output, records.ToAsyncEnumerable());
+        var reopened = await plugin.ReadAsync(files.Output).Records.ToArrayAsync();
+
+        var entry = Assert.Single(reopened, item => item.Kind == CatalogRecordKind.NetworkResource);
+        Assert.Equal("https://example.test/library/A%2FB/photo%20%231.jpg", entry.Path);
+    }
+
+    [Fact]
     public async Task ReadAsync_ProducesIndependentRootsAndParentLinks()
     {
         using var files = new TestFiles();
