@@ -13,8 +13,6 @@ catalogs you already saved in that format load back with all their entries intac
 borrows its text encoding from the **Legacy SkyCD Formats** plugin, so both plugins must be
 installed and enabled.
 
-![SkyCD Options dialog with the plugin settings page open](.github/images/SkyCD.Plugin.FileFormat.CompressedTextSkyCD-options.png)
-
 ## Installation
 
 ### From the SkyCD marketplace (recommended)
