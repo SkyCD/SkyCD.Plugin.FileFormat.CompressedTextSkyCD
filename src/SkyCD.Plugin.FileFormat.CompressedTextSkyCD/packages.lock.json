@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[3.0.10, 3.0.10]",
         "resolved": "3.0.10",
-        "contentHash": "qE67P8VOCi/Jjic6JK1VUN3ZXzKpp0u52Urnto03UdfFKVUl+yS4vDaXIDSCAfQ1ovDg/llDNXjhpkKuZZS4cw==",
+        "contentHash": "1q+l47JmUii8Q0Fdv/By7meyEcMM4QIE/eMj0rzT4thbgzeRWSYOPq2EUoNEZrNWv9zv03nBqK1dB0EUiHnm9Q==",
         "dependencies": {
           "SkyCD.SDK": "[3.0.0-alpha.79]",
           "SkyCD.Text.Encodings": "1.0.0",
