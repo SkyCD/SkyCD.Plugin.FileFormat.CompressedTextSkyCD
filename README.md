@@ -6,7 +6,7 @@
 
 # SkyCD Compressed Text Format
 
-Opens and saves SkyCD catalogs in the compressed text format (`.cscd`) — the same plain-text
+Opens and saves SkyCD catalogs in the compressed text format (`.cscd`): the same plain-text
 catalog SkyCD already understands, squeezed so it takes up far less space on disk or in a backup.
 After you install it, `.cscd` shows up as a choice whenever you open or save a catalog, and
 catalogs you already saved in that format load back with all their entries intact. The format
@@ -22,7 +22,7 @@ installed and enabled.
 3. SkyCD activates the plugin; restart is not required.
 
 The plugin needs **Legacy SkyCD Formats** 3.0.5 or later. If that plugin is not installed yet,
-SkyCD tells you when you enable this one — install it from the same list first if you prefer to
+SkyCD tells you when you enable this one. Install it from the same list first if you prefer to
 do it in order.
 
 ### Manual installation
@@ -32,7 +32,7 @@ do it in order.
 2. A `.nupkg` file is a ZIP archive: extract it and copy the files from `lib/net10.0/` (the plugin
    assembly and its `.deps.json`) into a new folder under your SkyCD plugin folder (set under
    **Options → Plugins → Plugin folder**).
-3. Install **Legacy SkyCD Formats** the same way — without it the compressed format stays
+3. Install **Legacy SkyCD Formats** the same way. Without it the compressed format stays
    unusable.
 4. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
@@ -48,7 +48,7 @@ do it in order.
    format stays the catalog's format until you save it somewhere else.
 
 A `.cscd` file that was cut off mid-write is reported as a read error instead of loading a
-half-empty catalog, and entries stored under an HTTPS address cannot be written to `.cscd` — rename
+half-empty catalog, and entries stored under an HTTPS address cannot be written to `.cscd`. Rename
 the entry or pick another format.
 
 ## Contributing
