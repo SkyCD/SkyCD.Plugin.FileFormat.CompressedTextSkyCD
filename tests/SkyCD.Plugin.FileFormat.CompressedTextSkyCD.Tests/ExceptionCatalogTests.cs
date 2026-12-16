@@ -16,6 +16,8 @@ public sealed class ExceptionCatalogTests
         Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
         Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("en"));
         Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("lt"));
+        Assert.Contains("legacy_https_dot_segment_exception:", catalog.GetCatalog("en"));
+        Assert.Contains("legacy_https_dot_segment_exception:", catalog.GetCatalog("lt"));
     }
 
     private sealed class RecordingRegistry : ITranslationService

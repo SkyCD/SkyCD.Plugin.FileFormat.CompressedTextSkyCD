@@ -6,3 +6,6 @@ exceptions:
           exceptions:
             truncated_cscd_exception: "Suglaudintas CSCD katalogas baigėsi nepasibaigus DEFLATE srautui."
             legacy_text_catalog_service_unavailable_exception: "Norėdami skaityti ar rašyti suglaudintus „SkyCD“ katalogus, įdiekite ir įjunkite senųjų „SkyCD“ formatų papildinio 3.0.5 arba naujesnę versiją."
+        legacy_sky_cd:
+          exceptions:
+            legacy_https_dot_segment_exception: "CSCD formatu negalima įrašyti elemento „{0}“ po HTTPS adresu. Pervadinkite elementą arba pasirinkite kitą formatą."

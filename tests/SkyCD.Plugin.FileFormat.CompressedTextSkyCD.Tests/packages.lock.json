@@ -22,7 +22,7 @@
         "type": "Direct",
         "requested": "[3.0.10, 3.0.10]",
         "resolved": "3.0.10",
-        "contentHash": "cNkrZvVox4ySNBo1OpVhTc1kXx5j6CzcovUhE4j9Qnfv1JT5Jf8+kgyDZ+/R05QOnbbQfBE0vZOMylQovSCJMg==",
+        "contentHash": "qE67P8VOCi/Jjic6JK1VUN3ZXzKpp0u52Urnto03UdfFKVUl+yS4vDaXIDSCAfQ1ovDg/llDNXjhpkKuZZS4cw==",
         "dependencies": {
           "SkyCD.SDK": "[3.0.0-alpha.79]",
           "SkyCD.Text.Encodings": "1.0.0",
