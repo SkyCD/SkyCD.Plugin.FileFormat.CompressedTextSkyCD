@@ -36,20 +36,39 @@ do it in order.
    unusable.
 4. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
-## Usage
+## Opening a catalog
 
-1. In **Options → Plugins → Installed & Marketplace**, enable **Legacy SkyCD Formats** and then
-   **SkyCD Compressed Text Format**.
-2. Choose **File → Save catalog as** and pick **SkyCD Compressed Text Format** in the file-type
-   list; name the file, for example `game-collection.cscd`. SkyCD writes the compressed catalog.
-3. Choose **File → Open catalog**, filter for `.cscd` and open that file. The catalog appears with
-   its folders, entries, properties and tags exactly as they were saved.
-4. Keep working as usual: **File → Save catalog** writes the same `.cscd` file, so the compressed
-   format stays the catalog's format until you save it somewhere else.
+Choose **File → Open...** (`Ctrl+O`), set the file type list to **SkyCD Compressed Text Format**
+and pick a file such as `game-collection.cscd`. To write one, choose **File → Save as...** (`F12`)
+and keep that file type. **File → Save** (`Ctrl+S`) then keeps writing the same `.cscd` file, so
+the compressed format stays the catalog's format until you save it somewhere else.
 
-A `.cscd` file that was cut off mid-write is reported as a read error instead of loading a
-half-empty catalog, and entries stored under an HTTPS address cannot be written to `.cscd`. Rename
-the entry or pick another format.
+## What this plugin supports
+
+Opening a `.cscd` catalog:
+
+- **Folders and entries**: the folder tree, entry names and sizes stored in the file load back. A
+  top-level name such as `C:` or `[Disc]` becomes a media (disc) entry, and a line that holds an
+  `https://` address becomes a network entry under its host.
+- **Sizes**: stored as human-readable values such as `[1.5 KB]` rather than exact byte counts, so a
+  size can come back rounded.
+
+Saving a `.cscd` catalog:
+
+- SkyCD writes the catalog as one entry per line. The file holds entry paths and sizes only.
+- Before the file is written, SkyCD lists the catalog data the format would drop and the entry
+  names and sizes it cannot keep, so you know what the saved file will not carry back.
+
+Not supported:
+
+- **Catalog data beyond paths and sizes**: entry properties, tags, statuses, locations and virtual
+  collections are not written; the save warning lists them.
+- **Exact byte sizes**: a size can be stored rounded to a human-readable value, and the save
+  warning lists the affected entries.
+- **Names the layout would misread**: an entry whose written line would start with `#` stops the
+  write before the file is created, because the text layout would read the line as a comment.
+- **Cut-off files**: a `.cscd` file that was cut off mid-write is reported as a read error instead
+  of loading a half-empty catalog.
 
 ## Contributing
 
