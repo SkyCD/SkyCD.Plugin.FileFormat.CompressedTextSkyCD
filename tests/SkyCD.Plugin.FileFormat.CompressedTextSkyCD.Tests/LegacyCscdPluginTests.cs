@@ -1,3 +1,4 @@
+using SkyCD.Testing;
 using SkyCD.SDK.Properties;
 using System;
 using System.IO;
@@ -25,7 +26,7 @@ public class LegacyCscdPluginTests
         using var files = new TestFiles();
         CatalogRecord[] records = [new("entry", name, CatalogRecordKind.File) { Size = 4 }];
 
-        var bytes = await plugin.WriteAsync(files.Output, records.ToAsyncEnumerable());
+        var bytes = await plugin.WriteAsync(files.Output, new InMemoryCatalogRepository(records));
 
         Assert.Equal(new FileInfo(files.Output).Length, bytes);
         var items = await plugin.ReadAsync(files.Output).Records.ToArrayAsync();
@@ -44,7 +45,7 @@ public class LegacyCscdPluginTests
             new("entry", "note.txt", CatalogRecordKind.File) { ParentId = omitParent ? "outside" : "folder" }
         ];
 
-        var losses = await plugin.AssessDataLossAsync("selection.cscd", records.ToAsyncEnumerable());
+        var losses = await plugin.AssessDataLossAsync("selection.cscd", new InMemoryCatalogRepository(records));
         var hierarchy = losses.Where(item => item.Name == FileFormatDataLossFields.ParentId);
         if (omitParent)
         {
@@ -269,7 +270,7 @@ public class LegacyCscdPluginTests
         });
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            CreatePlugin().WriteAsync(files.Output, cancelled, cancellationToken: cancellation.Token));
+            CreatePlugin().WriteAsync(files.Output, new StreamingCatalogRepository(cancelled), cancellationToken: cancellation.Token));
         Assert.False(File.Exists(files.Output));
     }
 
@@ -284,7 +285,7 @@ public class LegacyCscdPluginTests
             new("folder", "Folder", CatalogRecordKind.Folder) { Size = 1234567890 }
         ];
 
-        var losses = await writer.AssessDataLossAsync("catalog.cscd", records.ToAsyncEnumerable());
+        var losses = await writer.AssessDataLossAsync("catalog.cscd", new InMemoryCatalogRepository(records));
 
         var loss = Assert.Single(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
         Assert.Equal(1, loss.AffectedCount);
@@ -317,7 +318,7 @@ public class LegacyCscdPluginTests
         ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(null);
 
         await Assert.ThrowsAnyAsync<IOException>(() =>
-            plugin.WriteAsync(files.Output, Array.Empty<CatalogRecord>().ToAsyncEnumerable()));
+            plugin.WriteAsync(files.Output, new InMemoryCatalogRepository(Array.Empty<CatalogRecord>())));
 
         Assert.False(File.Exists(files.Output));
     }
@@ -339,7 +340,7 @@ public class LegacyCscdPluginTests
     }
 
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogRecord> records) =>
-        CreatePlugin().WriteAsync(path, records.ToAsyncEnumerable());
+        CreatePlugin().WriteAsync(path, new InMemoryCatalogRepository(records));
 
     private static async Task<IReadOnlyList<CatalogRecord>> ReadRecordsAsync(string path)
     {
