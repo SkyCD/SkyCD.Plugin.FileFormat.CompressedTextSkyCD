@@ -229,7 +229,7 @@ public class LegacyCscdPluginTests
             ParentId = "not-in-output",
             Path = "/https://example.test/Folder/File.txt",
             Size = 24,
-            Properties = new Dictionary<string, object?> { [KnownPropertyKeys.FullName] = detachedPath }
+            Properties = new SkyCD.SDK.Properties.PropertiesCollection { [KnownPropertyKeys.FullName] = detachedPath }
         };
         await WriteRecordsAsync(files.Output, [record]);
 
