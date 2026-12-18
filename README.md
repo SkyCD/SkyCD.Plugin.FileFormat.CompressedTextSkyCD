@@ -70,6 +70,19 @@ Not supported:
 - **Cut-off files**: a `.cscd` file that was cut off mid-write is reported as a read error instead
   of loading a half-empty catalog.
 
+## License
+
+[MIT](LICENSE), the license the packaged `.nupkg` declares.
+
+This repository has no `third-party-licenses/` directory: the plugin declares no non-SkyCD
+`PackageReference`, so no dependency attribution duty exists yet. That directory appears as soon
+as a dependency that requires attribution is added.
+
+The compressed text format borrows its catalog line layout from the archived legacy SkyCD
+implementation, whose source carries a BSD-3-Clause redistribution notice (Copyright (c) 2004,
+MekDrop). That notice ships with the package as [LEGACY-NOTICES.txt](LEGACY-NOTICES.txt), and the
+original Visual Basic implementation stays in Git history and the historical releases.
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.CompressedTextSkyCD/issues).
@@ -78,7 +91,3 @@ Not supported:
   under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout);
   restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.Plugin.FileFormat.CompressedTextSkyCD.slnx -c Release` and `dotnet test SkyCD.Plugin.FileFormat.CompressedTextSkyCD.slnx -c Release --no-build`.
-
-The original Visual Basic implementation remains in Git history and the historical releases.
-This repository retains its [MIT license](LICENSE). The SkyCD source used in the plugin
-is accompanied by its [copyright and license notice](THIRD-PARTY-NOTICES.txt).
