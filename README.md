@@ -65,8 +65,9 @@ Not supported:
   collections are not written; the save warning lists them.
 - **Exact byte sizes**: a size can be stored rounded to a human-readable value, and the save
   warning lists the affected entries.
-- **Names the layout would misread**: an entry whose written line would start with `#` stops the
-  write before the file is created, because the text layout would read the line as a comment.
+- **Names the layout would misread**: an entry whose written line would start with a hash sign
+  stops the write before the file is created, because the text layout would read the line as a
+  comment.
 - **Cut-off files**: a `.cscd` file that was cut off mid-write is reported as a read error instead
   of loading a half-empty catalog.
 
