@@ -1,4 +1,5 @@
 using SkyCD.SDK.Services;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -35,11 +36,11 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
     {
         private readonly dynamic catalog = instance;
 
-        public Task<IReadOnlyList<CatalogRecord>> ReadAsync(Stream source, CancellationToken cancellationToken) =>
-            (Task<IReadOnlyList<CatalogRecord>>)catalog.ReadAsync(source, cancellationToken);
+        public Task<IReadOnlyList<CatalogItem>> ReadAsync(Stream source, CancellationToken cancellationToken) =>
+            (Task<IReadOnlyList<CatalogItem>>)catalog.ReadAsync(source, cancellationToken);
 
         public Task<IReadOnlyList<(string Path, long? SizeBytes)>> PrepareWriteAsync(
-            IAsyncEnumerable<CatalogRecord> records, CancellationToken cancellationToken) =>
+            IAsyncEnumerable<CatalogItem> records, CancellationToken cancellationToken) =>
             (Task<IReadOnlyList<(string Path, long? SizeBytes)>>)catalog.PrepareWriteAsync(records, cancellationToken);
 
         public Task WriteAsync(Stream destination, IReadOnlyList<(string Path, long? SizeBytes)> entries,
@@ -47,7 +48,7 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
             (Task)catalog.WriteAsync(destination, entries, cancellationToken);
 
         public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string formatId, string fileName,
-            IAsyncEnumerable<CatalogRecord> records, CancellationToken cancellationToken) =>
+            IAsyncEnumerable<CatalogItem> records, CancellationToken cancellationToken) =>
             (Task<IReadOnlyList<FileFormatDataLossItem>>)catalog.AssessDataLossAsync(formatId, fileName, records,
                 cancellationToken);
     }
@@ -71,13 +72,15 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
     public int LegacyFinalSizeProjectionVersion => 1;
 
     public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-        ICatalogReadRepository catalog, CancellationToken cancellationToken = default) =>
-        GetTextService().AssessDataLossAsync(SupportedFormat.FormatId, fileName, catalog.ReadDocumentsAsync(cancellationToken), cancellationToken);
+        ICatalog catalog, CancellationToken cancellationToken = default) =>
+        GetTextService().AssessDataLossAsync(SupportedFormat.FormatId, fileName, catalog.Items.GetAll(cancellationToken), cancellationToken);
 
-    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default) =>
-        new(ReadRecordsAsync(sourcePath, cancellationToken), ReadOnlyDictionary<string, object?>.Empty);
+    public async Task ReadAsync(string sourcePath, ICatalog catalog, CancellationToken cancellationToken = default)
+    {
+        await catalog.Items.ReplaceAsync(ReadRecordsAsync(sourcePath, cancellationToken), cancellationToken);
+    }
 
-    private async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string sourcePath,
+    private async IAsyncEnumerable<CatalogItem> ReadRecordsAsync(string sourcePath,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -90,10 +93,10 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
         }
     }
 
-    public async Task<long> WriteAsync(string destinationPath, ICatalogReadRepository catalog,
-        IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default)
+    public async Task<long> WriteAsync(string destinationPath, ICatalog catalog,
+        CancellationToken cancellationToken = default)
     {
-        var records = catalog.ReadDocumentsAsync(cancellationToken);
+        var records = catalog.Items.GetAll(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var text = GetTextService();
         var entries = await text.PrepareWriteAsync(records, cancellationToken);
