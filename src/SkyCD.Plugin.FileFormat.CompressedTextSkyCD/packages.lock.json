@@ -6,18 +6,18 @@
         "type": "Direct",
         "requested": "[3.0.0-alpha.16, 3.0.0-alpha.16]",
         "resolved": "3.0.0-alpha.16",
-        "contentHash": "JPlE+Msna//msPu+Nvz7HV0Za4MQV5AzHp4pGYw0C8cBByDKk67RFd3QJWCNMuDdVEYjaqfJf7hsUjyCwwu4gA==",
+        "contentHash": "OqHTjEPzOVl03znPsM4+zNVXpWvit1ObhxWbG5b/5Upw065J8g4KgvnCE3jeopaYYn+R6OXJ3slis8T0/RJV5Q==",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.113]",
+          "SkyCD.SDK": "[3.0.0-alpha.115]",
           "SkyCD.Text.Encodings": "1.0.0",
           "SkyCD.Text.Formatting": "[1.0.0]"
         }
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.113, 3.0.0-alpha.113]",
-        "resolved": "3.0.0-alpha.113",
-        "contentHash": "PY/XNRUynHmVj6E5cdlsDVHlRHBUfxde/Pf18ZmNLo+z3ekwi0hneLADPgXTYn9TYPwf1hAjG5WW/PaPRUl63w=="
+        "requested": "[3.0.0-alpha.115, 3.0.0-alpha.115]",
+        "resolved": "3.0.0-alpha.115",
+        "contentHash": "T3BhDpEe1cawk/jEMq8pnSV7QU4wNwGchO5vMTewv4j7sAlXxLYtRz541ONO7i9I7Noct5xV8TMBrzYIH8H0Mg=="
       },
       "Humanizer.Core": {
         "type": "Transitive",
