@@ -13,7 +13,7 @@ public sealed class ExceptionCatalogTests
         _ = new LegacyCscdPlugin(registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
-        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.SupportedCultures);
         Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("en"));
         Assert.Contains("truncated_cscd_exception:", catalog.GetCatalog("lt"));
         Assert.Contains("legacy_https_dot_segment_exception:", catalog.GetCatalog("en"));
