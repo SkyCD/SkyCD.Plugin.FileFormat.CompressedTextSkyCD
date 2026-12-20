@@ -1,7 +1,7 @@
 <Project>
     <PropertyGroup>
-        <SkyCdSdkVersion>3.0.0-alpha.103</SkyCdSdkVersion>
-        <LegacySkyCdVersion>3.0.0-alpha.14</LegacySkyCdVersion>
+        <SkyCdSdkVersion>3.0.0-alpha.110</SkyCdSdkVersion>
+        <LegacySkyCdVersion>3.0.0-alpha.16</LegacySkyCdVersion>
         <SkyCDHostRoot Condition="'$(SkyCDHostRoot)' == ''">$(MSBuildThisFileDirectory).host/SkyCD</SkyCDHostRoot>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     </PropertyGroup>
