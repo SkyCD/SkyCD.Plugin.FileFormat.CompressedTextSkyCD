@@ -4,25 +4,57 @@
     "net10.0": {
       "SkyCD.Plugin.FileFormat.LegacySkyCD": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.14, 3.0.0-alpha.14]",
-        "resolved": "3.0.0-alpha.14",
-        "contentHash": "dnkZT+IqafRcUrint0FezBKYIiSW6DdGZmSdJOesAYMZOgwS0kIHcON0Lxl0GrjReeC4tyLhmY2z8hABWa9dFw==",
+        "requested": "[3.0.0-alpha.16, 3.0.0-alpha.16]",
+        "resolved": "3.0.0-alpha.16",
+        "contentHash": "eRm0o+YEr82PpU8XMNBEF3UKGgL7Xp3/7B0ZO1XC9WFcT2Kc70RaNKGHhOULEJkvinrdwaRbvxaTyGi4NBRtNw==",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.95]",
+          "SkyCD.SDK": "[3.0.0-alpha.116]",
           "SkyCD.Text.Encodings": "1.0.0",
           "SkyCD.Text.Formatting": "[1.0.0]"
         }
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.97, 3.0.0-alpha.97]",
-        "resolved": "3.0.0-alpha.97",
-        "contentHash": "Exm8xGfZRIXMum6BMVtqInqDz6weJpK3CXuyQd7mcjh0Ip6aHw9h05hlwLx99cVTLnWgL5ibb/mKzdJdP6k8AQ=="
+        "requested": "[3.0.0-alpha.116, 3.0.0-alpha.116]",
+        "resolved": "3.0.0-alpha.116",
+        "contentHash": "lYhvsQKqS6r4K0tc1JrRN5r2ZzguhgYgCtajMJaDNszPD8HZj8D056uNsLBIDHggf/jiW4lio6l1y7WMhM7/eg==",
+        "dependencies": {
+          "SkyCD.IO.FileSystem": "[1.4.0, 2.0.0)"
+        }
+      },
+      "GirCore.Gio-2.0": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "/Ddc3QqosowxKBdNx2bYGjfkwpCvn0bJg2v1XPfR/IE6fDEsAw7zPEhLMJKeFPehl6Dlm2no/SKh/QXoJCYkTQ==",
+        "dependencies": {
+          "GirCore.GObject-2.0": "0.8.1"
+        }
+      },
+      "GirCore.GLib-2.0": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "WKEIITNPAYuqIic4zXUm021bJFnWCPqt5IW7mqGTlvJBZ+C6VJZukRt0hDSplQifbpEYzlCgxeinyqyyMtVbEA=="
+      },
+      "GirCore.GObject-2.0": {
+        "type": "Transitive",
+        "resolved": "0.8.1",
+        "contentHash": "fu6jkSGTzV8v+kRRLfDnTnfzJ1K+/EoMc55u0OSsfV5tleZY3VJAjyf5MnMmY5SBn1Mj0DE712YMPoQDR3G7RA==",
+        "dependencies": {
+          "GirCore.GLib-2.0": "0.8.1"
+        }
       },
       "Humanizer.Core": {
         "type": "Transitive",
         "resolved": "3.0.10",
         "contentHash": "yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw=="
+      },
+      "SkyCD.IO.FileSystem": {
+        "type": "Transitive",
+        "resolved": "1.4.0",
+        "contentHash": "rfsDyJUfwpjYhWqoYyPvF5E5MZve3UgkpkMp9OELxEICUmlCyKMcapbGS9ty3BBOuMW8heVb9sL6cX6CZm/fyQ==",
+        "dependencies": {
+          "GirCore.Gio-2.0": "[0.8.1]"
+        }
       },
       "SkyCD.Text.Encodings": {
         "type": "Transitive",
