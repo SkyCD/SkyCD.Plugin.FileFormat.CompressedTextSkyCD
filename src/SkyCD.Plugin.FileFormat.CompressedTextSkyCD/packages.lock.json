@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[3.0.0-alpha.16, 3.0.0-alpha.16]",
         "resolved": "3.0.0-alpha.16",
-        "contentHash": "VdaDg/GfbPUpGD4LXkdaxzXVfzNuxf8Pzq0OU/k2fwR8OhxA5e9DN0JN0SAa7Nub6GyD0xgZ4vUtLdY4lRfXVg==",
+        "contentHash": "JPlE+Msna//msPu+Nvz7HV0Za4MQV5AzHp4pGYw0C8cBByDKk67RFd3QJWCNMuDdVEYjaqfJf7hsUjyCwwu4gA==",
         "dependencies": {
           "SkyCD.SDK": "[3.0.0-alpha.113]",
           "SkyCD.Text.Encodings": "1.0.0",
@@ -17,7 +17,7 @@
         "type": "Direct",
         "requested": "[3.0.0-alpha.113, 3.0.0-alpha.113]",
         "resolved": "3.0.0-alpha.113",
-        "contentHash": "Wy9whwopb9jCo/EhNAuLhFJlam6oeFIUvOYUuARcN4nDRLtv5RzNDFR0aP0PdPomhjy+enoD2ionEsbAleOklw=="
+        "contentHash": "PY/XNRUynHmVj6E5cdlsDVHlRHBUfxde/Pf18ZmNLo+z3ekwi0hneLADPgXTYn9TYPwf1hAjG5WW/PaPRUl63w=="
       },
       "Humanizer.Core": {
         "type": "Transitive",
