@@ -317,8 +317,7 @@ public class LegacyCscdPluginTests
     public async Task WriteAsync_RequiresTheLegacyProviderBeforeCreatingTheFile()
     {
         using var files = new TestFiles();
-        var plugin = CreatePlugin();
-        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(null);
+        var plugin = new LegacyCscdPlugin(new LegacyProvider(false));
 
         await Assert.ThrowsAnyAsync<IOException>(() =>
             plugin.WriteAsync(files.Output, new InMemoryCatalogRepository(Array.Empty<CatalogItem>())));
@@ -326,20 +325,15 @@ public class LegacyCscdPluginTests
         Assert.False(File.Exists(files.Output));
     }
 
-    private static LegacyCscdPlugin CreatePlugin()
-    {
-        var plugin = new LegacyCscdPlugin();
-        ((IRequiredPluginConsumer)plugin).InitializeRequiredPlugin(new LegacyProvider());
-        return plugin;
-    }
+    private static LegacyCscdPlugin CreatePlugin() => new(services: new LegacyProvider());
 
-    private sealed class LegacyProvider : IPluginServiceContainer
+    internal sealed class LegacyProvider(bool available = true) : IPluginServiceContainer
     {
         private readonly LegacyTextCatalogService service = new();
 
         public TService? GetService<TService>() where TService : class => null;
 
-        public object? GetService(string key) => key == LegacyTextCatalogService.ServiceKey ? service : null;
+        public object? GetService(string key) => available && key == LegacyTextCatalogService.ServiceKey ? service : null;
     }
 
     private static Task<long> WriteRecordsAsync(string path, IEnumerable<CatalogItem> records) =>

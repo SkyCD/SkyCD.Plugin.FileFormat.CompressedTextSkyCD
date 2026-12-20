@@ -17,20 +17,15 @@ using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
-public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPluginConsumer
+public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
 {
     internal const string LegacyProviderId = "SkyCD.Plugin.Legacy.Scd";
-    private TextCatalogService? textService;
-
-    string IRequiredPluginConsumer.ProviderId => LegacyProviderId;
-
-    void IRequiredPluginConsumer.InitializeRequiredPlugin(IPluginServiceContainer? provider) =>
-        textService = provider?.GetService(LegacyTextCatalogService.ServiceKey) is { } instance
-            ? new TextCatalogService(instance)
-            : null;
+    private readonly IPluginServiceContainer services;
 
     private TextCatalogService GetTextService() =>
-        textService ?? throw new LegacyTextCatalogServiceUnavailableException();
+        services.GetService(LegacyTextCatalogService.ServiceKey) is { } instance
+            ? new TextCatalogService(instance)
+            : throw new LegacyTextCatalogServiceUnavailableException();
 
     private sealed class TextCatalogService(object instance)
     {
@@ -53,8 +48,9 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter, IRequiredPlugin
                 cancellationToken);
     }
 
-    public LegacyCscdPlugin(ITranslationService? registry = null)
+    public LegacyCscdPlugin(IPluginServiceContainer services, ITranslationService? registry = null)
     {
+        this.services = services;
         registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(LegacyCscdPlugin).Assembly,
             "SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Translations."));
     }
