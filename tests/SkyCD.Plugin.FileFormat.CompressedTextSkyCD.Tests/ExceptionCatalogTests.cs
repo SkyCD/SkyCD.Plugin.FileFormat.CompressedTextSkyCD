@@ -10,7 +10,7 @@ public sealed class ExceptionCatalogTests
     public void CapabilityRegistersEnglishAndLithuanianExceptionCatalogs()
     {
         var registry = new RecordingRegistry();
-        _ = new LegacyCscdPlugin(registry);
+        _ = new LegacyCscdPlugin(new LegacyCscdPluginTests.LegacyProvider(false), registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
         Assert.Equivalent(new[] { "en", "lt" }, catalog.SupportedCultures);
