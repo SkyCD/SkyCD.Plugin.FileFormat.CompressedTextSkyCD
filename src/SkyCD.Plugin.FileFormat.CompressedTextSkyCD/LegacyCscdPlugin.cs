@@ -1,5 +1,7 @@
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.FileFormats.DataLoss;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -7,17 +9,18 @@ using System.Runtime.CompilerServices;
 using System.Collections.ObjectModel;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
-using SkyCD.SDK.Localization;
-using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Reading;
+using SkyCD.SDK.FileFormats.Writing;
+using SkyCD.SDK.Plugins;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Exceptions;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Services;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 
-public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
+public sealed class LegacyCscdPlugin : IFileReaderCapability, IFileWriterCapability
 {
     internal const string LegacyProviderId = "SkyCD.Plugin.Legacy.Scd";
     private readonly IPluginServiceContainer services;
@@ -42,9 +45,9 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
             CancellationToken cancellationToken) =>
             (Task)catalog.WriteAsync(destination, entries, cancellationToken);
 
-        public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string formatId, string fileName,
+        public Task<FileFormatDataLossCollection> AssessDataLossAsync(string formatId, string fileName,
             IAsyncEnumerable<CatalogItem> records, CancellationToken cancellationToken) =>
-            (Task<IReadOnlyList<FileFormatDataLossItem>>)catalog.AssessDataLossAsync(formatId, fileName, records,
+            (Task<FileFormatDataLossCollection>)catalog.AssessDataLossAsync(formatId, fileName, records,
                 cancellationToken);
     }
 
@@ -67,9 +70,13 @@ public sealed class LegacyCscdPlugin : IFileReader, IFileWriter
     /// <summary>Version of the desktop final-row size projection supported by this writer.</summary>
     public int LegacyFinalSizeProjectionVersion => 1;
 
-    public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-        ICatalog catalog, CancellationToken cancellationToken = default) =>
-        GetTextService().AssessDataLossAsync(SupportedFormat.FormatId, fileName, catalog.Items.GetAll(cancellationToken), cancellationToken);
+    public async Task<FileFormatDataLossCollection> AssessDataLossAsync(string fileName,
+        ICatalog catalog, CancellationToken cancellationToken = default)
+    {
+        var loss = await GetTextService().AssessDataLossAsync(SupportedFormat.FormatId, fileName, catalog.Items.GetAll(cancellationToken), cancellationToken);
+        loss.Add(FileFormatDataLossCategories.CatalogMetadata, catalog.Properties.Count);
+        return loss;
+    }
 
     public async Task ReadAsync(string sourcePath, ICatalog catalog, CancellationToken cancellationToken = default)
     {

@@ -1,6 +1,7 @@
+using SkyCD.SDK.FileFormats.DataLoss;
 using SkyCD.Testing;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -8,12 +9,12 @@ using System.Linq;
 using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
-using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.SDK.FileFormats.Writing;
+using SkyCD.SDK.Plugins;
 using SkyCD.Plugin.FileFormat.LegacySkyCD.Services;
 using SkyCD.Plugin.FileFormat.CompressedTextSkyCD;
 using Xunit;
-using SkyCD.SDK.Capabilities.Catalog;
+
 
 namespace SkyCD.Plugin.FileFormat.CompressedTextSkyCD.Tests;
 
@@ -49,15 +50,7 @@ public class LegacyCscdPluginTests
         ];
 
         var losses = await plugin.AssessDataLossAsync("selection.cscd", new InMemoryCatalogRepository(records));
-        var hierarchy = losses.Where(item => item.Name == FileFormatDataLossFields.ParentId);
-        if (omitParent)
-        {
-            Assert.Equal(1, Assert.Single(hierarchy).AffectedCount);
-        }
-        else
-        {
-            Assert.Empty(hierarchy);
-        }
+        Assert.Equal(omitParent ? 1 : 0, losses.CategoryCounts.GetValueOrDefault(FileFormatDataLossCategories.EntryParentIds));
     }
 
     [Fact]
@@ -232,7 +225,7 @@ public class LegacyCscdPluginTests
             ParentId = "not-in-output",
             Path = "/https://example.test/Folder/File.txt",
             Size = 24,
-            Properties = new SkyCD.SDK.Properties.PropertiesCollection { [KnownPropertyKeys.FullName] = detachedPath }
+            Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection { [KnownPropertyKeys.FullName] = detachedPath }
         };
         await WriteRecordsAsync(files.Output, [record]);
 
@@ -280,7 +273,7 @@ public class LegacyCscdPluginTests
     [Fact]
     public async Task AssessDataLossAsync_ReportsSizePrecision()
     {
-        IFileWriter writer = CreatePlugin();
+        IFileWriterCapability writer = CreatePlugin();
         CatalogItem[] records =
         [
             new("large", "large.dat", CatalogItemKind.File) { Size = 1234567890 },
@@ -290,9 +283,7 @@ public class LegacyCscdPluginTests
 
         var losses = await writer.AssessDataLossAsync("catalog.cscd", new InMemoryCatalogRepository(records));
 
-        var loss = Assert.Single(losses, item => item.Name == FileFormatDataLossFields.SizePrecision);
-        Assert.Equal(1, loss.AffectedCount);
-        Assert.Contains("large.dat: 1234567890 bytes", loss.Sample);
+        Assert.Equal(1, losses["plugins.fileformat.legacyskycd.data_loss.size_precision"]);
     }
 
     [Theory]
